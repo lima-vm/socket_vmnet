@@ -14,6 +14,13 @@ int main(int argc, char *argv[]) {
     exit(EXIT_FAILURE);
   }
   const char *socket_path = argv[1];
+  char **child_argv = argv + 2;
+  if (strcmp(child_argv[0], "--") == 0)
+    child_argv++;
+  if (child_argv[0] == NULL) {
+    fprintf(stderr, "Usage: %s SOCKET COMMAND [ARGS...]\n", argv[0]);
+    exit(EXIT_FAILURE);
+  }
   int socket_fd = -1;
   struct sockaddr_un addr = {0};
   if ((socket_fd = socket(PF_LOCAL, SOCK_STREAM, 0)) < 0) {
@@ -30,9 +37,6 @@ int main(int argc, char *argv[]) {
     fprintf(stderr, "Failed to connect to \"%s\": %s\n", socket_path, strerror(errno));
     exit(EXIT_FAILURE);
   }
-  char **child_argv = argv + 2;
-  if (strcmp(child_argv[0], "--") == 0)
-    child_argv++;
   if (debug)
     for (int i = 0; child_argv[i] != NULL; i++)
       fprintf(stderr, "child_argv[%d]: \"%s\"\n", i, child_argv[i]);
