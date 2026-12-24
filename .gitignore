@@ -1,4 +1,5 @@
 /socket_vmnet
 /socket_vmnet_client
+/socket_vmnet_bench
 *.o
 _artifacts*

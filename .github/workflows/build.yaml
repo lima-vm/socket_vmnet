@@ -31,7 +31,7 @@ jobs:
       - name: Run Clang Format Check
         run: |
           # Format all source - if the source is formatted properly this will do nothing
-          clang-format -i *.c *.h client/*.c
+          clang-format -i *.c *.h client/*.c test/*.c
 
           # Do we have unwanted changes?
           if ! git diff-index --quiet HEAD; then
@@ -63,6 +63,8 @@ jobs:
           fetch-depth: 1
       - name: Build
         run: make
+      - name: Test socket framing
+        run: make test.bench
       - name: Run markdownlint with auto-fix
         uses: DavidAnson/markdownlint-cli2-action@696eb3f2509270d7b882d2aa68347bc676e7af34 # v25.0.0
         with:
