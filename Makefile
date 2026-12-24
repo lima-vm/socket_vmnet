@@ -41,7 +41,7 @@ endif
 # Interface name for bridged mode. Empty value (default) disables bridged mode.
 BRIDGED ?=
 
-all: socket_vmnet socket_vmnet_client
+all: socket_vmnet socket_vmnet_client socket_vmnet_bench
 
 %.o: %.c *.h
 	$(CC) $(CFLAGS) -c $< -o $@
@@ -51,6 +51,13 @@ socket_vmnet: $(patsubst %.c, %.o, $(wildcard *.c))
 
 socket_vmnet_client: $(patsubst %.c, %.o, $(wildcard client/*.c))
 	$(CC) $(CFLAGS) -o $@ $(LDFLAGS) $^
+
+socket_vmnet_bench: test/bench.c
+	$(CC) $(CFLAGS) -pthread -o $@ $(LDFLAGS) $<
+
+.PHONY: test.bench
+test.bench: socket_vmnet_bench
+	./socket_vmnet_bench --self-test
 
 install.bin: socket_vmnet socket_vmnet_client
 	logger "Installing executables for socket_vmnet $(VERSION) in $(DESTDIR)/$(PREFIX)/bin"
@@ -124,7 +131,7 @@ uninstall: uninstall.launchd.plist uninstall.doc uninstall.bin uninstall.run
 
 .PHONY: clean
 clean:
-	rm -f socket_vmnet socket_vmnet_client *.o client/*.o
+	rm -f socket_vmnet socket_vmnet_client socket_vmnet_bench *.o client/*.o
 
 define make_artifacts
 	$(MAKE) clean
